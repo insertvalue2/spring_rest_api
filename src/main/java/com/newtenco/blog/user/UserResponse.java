@@ -1,5 +1,7 @@
 package com.newtenco.blog.user;
 
+import java.util.List;
+
 public class UserResponse {
 
     public record JoinDTO(Integer id, String username, String email) {
@@ -22,5 +24,13 @@ public class UserResponse {
     }
 
     public record AvailableDTO(boolean available) {
+    }
+
+    // 역할을 바꾼 결과
+    public record RolesDTO(Integer id, String username, List<Role> roles) {
+
+        public RolesDTO(User user) {
+            this(user.getId(), user.getUsername(), user.roleList());
+        }
     }
 }
