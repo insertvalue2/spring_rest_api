@@ -19,8 +19,8 @@ public class UserResponse {
         }
     }
 
-    // 로그인 결과. Controller가 토큰은 응답 헤더로, 회원 정보는 본문으로 나눈다
-    public record LoginDTO(String accessToken, UserDTO user) {
+    // 로그인 결과. Controller가 두 토큰은 응답 헤더로, 회원 정보는 본문으로 나눈다
+    public record LoginDTO(String accessToken, String refreshToken, UserDTO user) {
     }
 
     public record AvailableDTO(boolean available) {

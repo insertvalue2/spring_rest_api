@@ -46,9 +46,8 @@ public class SecurityConfig {
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE"));
         // 본 요청에 실을 수 있는 헤더를 정한다
         config.setAllowedHeaders(List.of("Authorization", "Content-Type"));
-        // 화면의 JavaScript가 읽어도 되는 응답 헤더를 정한다
-        // 이 줄이 있어야 화면이 로그인 응답의 토큰을 읽는다
-        config.setExposedHeaders(List.of("Authorization"));
+        // 화면의 JavaScript가 읽어도 되는 응답 헤더. 로그인·재발급 응답의 두 토큰을 읽게 한다
+        config.setExposedHeaders(List.of("Authorization", "Refresh-Token"));
 
         // 모든 주소에 같은 규칙을 쓴다
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
@@ -81,6 +80,8 @@ public class SecurityConfig {
         http.csrf(csrf -> csrf.disable());
         http.formLogin(form -> form.disable());
         http.httpBasic(basic -> basic.disable());
+        // 기본 로그아웃 필터를 뺀다. 그래야 /logout 요청이 AuthController까지 온다
+        http.logout(logout -> logout.disable());
         // 세션을 만들지 않고, 세션에서 인증 정보를 읽지도 않는다
         http.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
         // 토큰을 확인하는 필터를 넣는다
@@ -96,6 +97,8 @@ public class SecurityConfig {
         // 주소 규칙이다. 위에서부터 비교해 처음 맞는 규칙 하나만 적용한다
         http.authorizeHttpRequests(auth -> auth
                 .requestMatchers("/join", "/login", "/check-username").permitAll()
+                // 액세스 토큰이 만료된 뒤에 부르는 주소. 누구인지는 본문의 리프레시 토큰으로 확인한다
+                .requestMatchers(HttpMethod.POST, "/reissue", "/logout").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/boards/**").permitAll()
                 // 관리자 주소는 /api/** 보다 먼저 적는다. 아래에 두면 /api/**에 먼저 걸려 로그인만 하면 통과한다
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
